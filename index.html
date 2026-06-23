@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BarberCRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg0:#0d0d0d;--bg1:#161616;--bg2:#1e1e1e;--bg3:#272727;
+  --gold:#c9a84c;--gold-l:#e4c97a;--gold-d:#8a6e28;
+  --txt:#f0f0f0;--txt2:#a0a0a0;--txt3:#555;
+  --border:#2e2e2e;--border2:#3a3a3a;
+  --green:#4caf50;--red:#f44336;--blue:#2196f3;--orange:#ff9800;
+  --sidebar:260px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Heebo',sans-serif;background:var(--bg0);color:var(--txt);direction:rtl;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg1)}::-webkit-scrollbar-thumb{background:var(--gold-d);border-radius:3px}
+
+/* ── LAYOUT ── */
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--bg1);border-left:1px solid var(--border);display:flex;flex-direction:column;position:fixed;height:100vh;right:0;top:0;z-index:200;overflow-y:auto}
+.sb-logo{padding:24px 20px 20px;border-bottom:1px solid var(--border);text-align:center}
+.sb-logo .icon{font-size:2.2rem;color:var(--gold);margin-bottom:6px}
+.sb-logo h2{color:var(--gold);font-size:1.25rem;font-weight:800;letter-spacing:.5px}
+.sb-logo p{color:var(--txt3);font-size:.76rem;margin-top:2px}
+.sb-nav{flex:1;padding:12px 0}
+.nav-section{padding:6px 18px;font-size:.68rem;color:var(--txt3);text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-top:6px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:12px 18px;cursor:pointer;color:var(--txt2);font-size:.92rem;border-right:3px solid transparent;transition:.15s}
+.nav-item:hover{background:var(--bg2);color:var(--txt)}
+.nav-item.active{background:rgba(201,168,76,.1);color:var(--gold);border-right-color:var(--gold);font-weight:600}
+.nav-item i{width:18px;text-align:center}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border)}
+.sb-foot-label{font-size:.72rem;color:var(--txt3);margin-bottom:7px}
+.barber-row{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--txt2);margin-bottom:5px}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* MAIN */
+.main{margin-right:var(--sidebar);flex:1;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{height:66px;background:var(--bg1);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:100}
+.header-left h1{font-size:1.3rem;font-weight:700}
+.header-left p{font-size:.82rem;color:var(--txt2);margin-top:1px}
+
+/* CONTENT */
+.content{padding:28px;flex:1}
+.page{display:none}.page.active{display:block}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border:none;border-radius:8px;cursor:pointer;font-family:'Heebo',sans-serif;font-size:.88rem;font-weight:500;transition:.15s}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-d));color:#111;font-weight:700}
+.btn-primary:hover{background:linear-gradient(135deg,var(--gold-l),var(--gold));box-shadow:0 4px 16px rgba(201,168,76,.3);transform:translateY(-1px)}
+.btn-secondary{background:var(--bg3);color:var(--txt);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--border)}
+.btn-danger{background:rgba(244,67,54,.12);color:var(--red);border:1px solid rgba(244,67,54,.25)}
+.btn-danger:hover{background:rgba(244,67,54,.22)}
+.btn-success{background:rgba(76,175,80,.12);color:var(--green);border:1px solid rgba(76,175,80,.25)}
+.btn-success:hover{background:rgba(76,175,80,.22)}
+.btn-sm{padding:5px 11px;font-size:.8rem}
+.btn-xs{padding:4px 8px;font-size:.75rem}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:18px;margin-bottom:26px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.stat .s-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.ic-gold{background:rgba(201,168,76,.15);color:var(--gold)}
+.ic-green{background:rgba(76,175,80,.15);color:var(--green)}
+.ic-blue{background:rgba(33,150,243,.15);color:var(--blue)}
+.ic-orange{background:rgba(255,152,0,.15);color:var(--orange)}
+.stat .s-label{font-size:.8rem;color:var(--txt2)}
+.stat .s-val{font-size:1.9rem;font-weight:700;line-height:1}
+.stat .s-sub{font-size:.76rem;color:var(--txt3)}
+
+/* GRID */
+.dash-grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card+.card{margin-top:18px}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card-title{font-size:.97rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-title i{color:var(--gold)}
+
+/* APPOINTMENT ITEM */
+.apt-item{display:flex;align-items:center;gap:13px;padding:13px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:9px;background:var(--bg1);cursor:pointer;transition:.15s}
+.apt-item:hover{border-color:var(--gold-d);background:rgba(201,168,76,.04)}
+.apt-time{min-width:52px;text-align:center;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);border-radius:7px;padding:7px 5px}
+.apt-time span{color:var(--gold);font-weight:700;font-size:.9rem;display:block}
+.apt-info{flex:1;min-width:0}
+.apt-name{font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apt-svc{font-size:.79rem;color:var(--txt2);margin-top:2px}
+.apt-barber{font-size:.77rem;color:var(--txt3);display:flex;align-items:center;gap:5px;margin-top:4px}
+.dot-sm{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.apt-right{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0}
+.apt-price{font-weight:700;color:var(--gold);font-size:.97rem}
+.apt-actions{display:flex;gap:5px}
+
+/* STATUS BADGE */
+.badge{padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.b-confirmed{background:rgba(76,175,80,.12);color:var(--green);border:1px solid rgba(76,175,80,.3)}
+.b-pending{background:rgba(255,152,0,.12);color:var(--orange);border:1px solid rgba(255,152,0,.3)}
+.b-done{background:rgba(33,150,243,.12);color:var(--blue);border:1px solid rgba(33,150,243,.3)}
+.b-cancelled{background:rgba(244,67,54,.12);color:var(--red);border:1px solid rgba(244,67,54,.3)}
+
+/* TOOLBAR */
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.filter-group{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.date-nav{display:flex;align-items:center;gap:8px}
+.nav-btn{width:33px;height:33px;border-radius:7px;background:var(--bg3);border:1px solid var(--border2);color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.nav-btn:hover{background:var(--border)}
+.date-lbl{font-weight:600;font-size:.95rem;min-width:170px;text-align:center;padding:6px 10px;border-radius:7px;cursor:pointer;transition:background .15s}
+.date-lbl:hover{background:var(--bg3)}
+
+/* FORM CONTROLS */
+select,input[type=text],input[type=date],input[type=time],input[type=tel],input[type=number]{
+  background:var(--bg1);border:1px solid var(--border2);color:var(--txt);
+  padding:8px 11px;border-radius:8px;font-family:'Heebo',sans-serif;font-size:.88rem;outline:none;transition:border .15s;direction:rtl}
+select:focus,input:focus{border-color:var(--gold)}
+.search-wrap{position:relative}
+.search-wrap i{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--txt3);pointer-events:none;font-size:.85rem}
+.search-wrap input{padding-right:34px}
+
+/* PRICE CARDS */
+.price-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:15px}
+.price-card{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:18px;transition:.15s}
+.price-card:hover{border-color:var(--gold-d);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.pc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.pc-name{font-weight:700;font-size:.97rem}
+.pc-price{font-size:1.35rem;font-weight:800;color:var(--gold)}
+.pc-price::after{content:' ₪';font-size:.82rem;font-weight:400}
+.pc-dur{font-size:.79rem;color:var(--txt3);display:flex;align-items:center;gap:5px;margin-bottom:10px}
+.pc-desc{font-size:.82rem;color:var(--txt2);margin-bottom:10px;min-height:18px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:28px;width:490px;max-width:95vw;max-height:92vh;overflow-y:auto;transform:translateY(18px);transition:transform .2s}
+.overlay.open .modal{transform:translateY(0)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.modal-title{font-size:1.15rem;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:9px}
+.close-btn{background:none;border:none;color:var(--txt3);font-size:1.15rem;cursor:pointer;padding:4px 7px;border-radius:6px;transition:.15s}
+.close-btn:hover{background:var(--bg3);color:var(--txt)}
+.form-group{margin-bottom:15px}
+.form-label{display:block;font-size:.83rem;font-weight:600;color:var(--txt2);margin-bottom:6px}
+.form-group select,.form-group input{width:100%}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+
+/* BAR CHART ROWS */
+.bar-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.84rem}
+.bar-row:last-child{border-bottom:none}
+.bar-row .bar-label{min-width:40px;color:var(--txt2)}
+.bar-track{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold));border-radius:3px;transition:width .4s}
+.bar-val{min-width:55px;text-align:left;font-weight:600;color:var(--txt)}
+
+/* CUSTOMER CARDS */
+.cust-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:15px}
+.cust-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px}
+.cust-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:800;color:#111;font-size:1.05rem;flex-shrink:0}
+.cust-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;text-align:center}
+.cust-num-box{background:var(--bg1);border-radius:8px;padding:9px}
+.cust-num{font-size:1.25rem;font-weight:700}
+.cust-num-lbl{font-size:.72rem;color:var(--txt3);margin-top:1px}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:var(--txt3)}
+.empty i{font-size:2.8rem;color:var(--gold-d);display:block;margin-bottom:12px}
+.empty p{font-size:.95rem;margin-bottom:14px}
+
+/* SETTINGS */
+.settings-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:18px}
+.settings-section h3{font-size:1rem;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.settings-section h3 i{color:var(--gold)}
+.barber-entry{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:28px;background:var(--bg2);border:1px solid var(--border2);border-radius:11px;padding:13px 18px;display:flex;align-items:center;gap:11px;font-size:.88rem;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s;min-width:240px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.s{border-right:4px solid var(--green)}.toast.e{border-right:4px solid var(--red)}.toast.i{border-right:4px solid var(--blue)}
+
+/* RESPONSIVE */
+@media(max-width:860px){.sidebar{display:none}.main{margin-right:0}.dash-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="icon"><i class="fas fa-cut"></i></div>
+    <h2 id="shopNameSb">מספרת שיא</h2>
+    <p>מערכת ניהול</p>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-section">ראשי</div>
+    <div class="nav-item active" onclick="nav('dashboard')"><i class="fas fa-th-large"></i><span>לוח בקרה</span></div>
+    <div class="nav-item" onclick="nav('appointments')"><i class="fas fa-calendar-alt"></i><span>תורים</span></div>
+    <div class="nav-section">ניהול</div>
+    <div class="nav-item" onclick="nav('prices')"><i class="fas fa-tags"></i><span>מחירון</span></div>
+    <div class="nav-item" onclick="nav('customers')"><i class="fas fa-users"></i><span>לקוחות</span></div>
+    <div class="nav-section">מערכת</div>
+    <div class="nav-item" onclick="nav('settings')"><i class="fas fa-sliders-h"></i><span>הגדרות</span></div>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-foot-label">הספרים</div>
+    <div id="sbBarbers"></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="header">
+    <div class="header-left">
+      <h1 id="pageTitle">לוח בקרה</h1>
+      <p id="pageDate"></p>
+    </div>
+    <button class="btn btn-primary" onclick="openNewApt()"><i class="fas fa-plus"></i> תור חדש</button>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="stat"><div class="s-icon ic-gold"><i class="fas fa-calendar-check"></i></div><div class="s-label">תורים היום</div><div class="s-val" id="st-today">0</div><div class="s-sub">פעילים</div></div>
+        <div class="stat"><div class="s-icon ic-green"><i class="fas fa-shekel-sign"></i></div><div class="s-label">הכנסה היום</div><div class="s-val" id="st-income">₪0</div><div class="s-sub">מתורים שהושלמו</div></div>
+        <div class="stat"><div class="s-icon ic-blue"><i class="fas fa-users"></i></div><div class="s-label">לקוחות החודש</div><div class="s-val" id="st-month">0</div><div class="s-sub">לקוחות שונים</div></div>
+        <div class="stat"><div class="s-icon ic-orange"><i class="fas fa-hourglass-half"></i></div><div class="s-label">תור הבא</div><div class="s-val" style="font-size:1.35rem" id="st-next">—</div><div class="s-sub" id="st-next-name">אין תורים</div></div>
+      </div>
+      <div class="dash-grid">
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><i class="fas fa-list-ul"></i> תורים היום</div>
+              <button class="btn btn-secondary btn-sm" onclick="nav('appointments')">הצג הכל</button>
+            </div>
+            <div id="dashApts"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px"><i class="fas fa-chart-bar"></i> 7 ימים אחרונים</div>
+            <div id="weekChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px"><i class="fas fa-star"></i> שירותים פופולריים</div>
+            <div id="popularChart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div id="page-appointments" class="page">
+      <div class="toolbar">
+        <div class="date-nav">
+          <button class="nav-btn" onclick="shiftDay(-1)"><i class="fas fa-chevron-right"></i></button>
+          <div class="date-lbl" id="dateLbl" onclick="jumpToday()"></div>
+          <button class="nav-btn" onclick="shiftDay(1)"><i class="fas fa-chevron-left"></i></button>
+        </div>
+        <div class="filter-group">
+          <div class="search-wrap"><i class="fas fa-search"></i><input type="text" id="aptSearch" placeholder="חפש לקוח..." oninput="renderApts()"></div>
+          <select id="aptBarberFilter" onchange="renderApts()"><option value="">כל הספרים</option></select>
+          <select id="aptStatusFilter" onchange="renderApts()">
+            <option value="">כל הסטטוסים</option>
+            <option value="confirmed">מאושר</option>
+            <option value="pending">ממתין</option>
+            <option value="done">הושלם</option>
+            <option value="cancelled">בוטל</option>
+          </select>
+        </div>
+      </div>
+      <div id="aptsList"></div>
+    </div>
+
+    <!-- PRICES -->
+    <div id="page-prices" class="page">
+      <div class="toolbar">
+        <h2 style="font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px"><i class="fas fa-tags" style="color:var(--gold)"></i> מחירון שירותים</h2>
+        <button class="btn btn-primary" onclick="openSvcModal()"><i class="fas fa-plus"></i> שירות חדש</button>
+      </div>
+      <div id="priceGrid" class="price-grid"></div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div id="page-customers" class="page">
+      <div class="toolbar">
+        <h2 style="font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px"><i class="fas fa-users" style="color:var(--gold)"></i> לקוחות</h2>
+        <div class="search-wrap"><i class="fas fa-search"></i><input type="text" id="custSearch" placeholder="חפש לקוח..." oninput="renderCusts()"></div>
+      </div>
+      <div id="custGrid" class="cust-grid"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" class="page">
+      <div class="settings-section">
+        <h3><i class="fas fa-store"></i> פרטי העסק</h3>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">שם המספרה</label><input type="text" id="sShopName"></div>
+          <div class="form-group"><label class="form-label">טלפון</label><input type="tel" id="sPhone"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveShopSettings()"><i class="fas fa-save"></i> שמור</button>
+      </div>
+      <div class="settings-section">
+        <h3><i class="fas fa-user-tie"></i> ספרים</h3>
+        <div id="barberEntries"></div>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn btn-secondary btn-sm" onclick="addBarberEntry()"><i class="fas fa-plus"></i> הוסף ספר</button>
+          <button class="btn btn-primary btn-sm" onclick="saveBarbers()"><i class="fas fa-save"></i> שמור ספרים</button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3><i class="fas fa-clock"></i> שעות עבודה</h3>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">פתיחה</label><input type="time" id="sOpen" value="09:00"></div>
+          <div class="form-group"><label class="form-label">סגירה</label><input type="time" id="sClose" value="20:00"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveHours()"><i class="fas fa-save"></i> שמור</button>
+      </div>
+      <div class="settings-section">
+        <h3 style="color:var(--red)"><i class="fas fa-exclamation-triangle"></i> אזור מסוכן</h3>
+        <button class="btn btn-danger" onclick="nukeData()"><i class="fas fa-trash-alt"></i> מחק את כל הנתונים</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /app -->
+
+<!-- APPOINTMENT MODAL -->
+<div class="overlay" id="aptModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-calendar-plus"></i><span id="aptModalTitle">תור חדש</span></div>
+      <button class="close-btn" onclick="closeOverlay('aptModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-group"><label class="form-label">שם לקוח *</label><input type="text" id="mClient" placeholder="שם מלא"></div>
+    <div class="form-group"><label class="form-label">טלפון</label><input type="tel" id="mPhone" placeholder="05X-XXXXXXX"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">תאריך *</label><input type="date" id="mDate"></div>
+      <div class="form-group"><label class="form-label">שעה *</label><input type="time" id="mTime"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">שירות *</label><select id="mSvc" onchange="autoPrice()"><option value="">בחר שירות</option></select></div>
+      <div class="form-group"><label class="form-label">ספר *</label><select id="mBarber"><option value="">בחר ספר</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">מחיר (₪)</label><input type="number" id="mPrice" placeholder="0" min="0"></div>
+      <div class="form-group"><label class="form-label">סטטוס</label>
+        <select id="mStatus">
+          <option value="confirmed">מאושר</option>
+          <option value="pending">ממתין</option>
+          <option value="done">הושלם</option>
+          <option value="cancelled">בוטל</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">הערות</label><input type="text" id="mNotes" placeholder="הערות נוספות..."></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeOverlay('aptModal')">ביטול</button>
+      <button class="btn btn-primary" onclick="saveApt()"><i class="fas fa-check"></i> שמור תור</button>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICE MODAL -->
+<div class="overlay" id="svcModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-tag"></i><span id="svcModalTitle">שירות חדש</span></div>
+      <button class="close-btn" onclick="closeOverlay('svcModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-group"><label class="form-label">שם השירות *</label><input type="text" id="svName" placeholder="לדוגמה: תספורת + זקן"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">מחיר (₪) *</label><input type="number" id="svPrice" placeholder="0" min="0"></div>
+      <div class="form-group"><label class="form-label">משך (דקות)</label><input type="number" id="svDur" placeholder="30" min="5"></div>
+    </div>
+    <div class="form-group"><label class="form-label">תיאור</label><input type="text" id="svDesc" placeholder="תיאור קצר..."></div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeOverlay('svcModal')">ביטול</button>
+      <button class="btn btn-primary" onclick="saveSvc()"><i class="fas fa-check"></i> שמור</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i id="toastIcon"></i><span id="toastMsg"></span></div>
+
+<script>
+// ── BARBER COLORS ──
+const BC = ['#c9a84c','#4c9fc9','#c94c7a','#4cc97a','#9c4cc9','#c96e4c'];
+
+// ── STATE ──
+let S = {
+  apts: [],
+  svcs: [],
+  barbers: [],
+  settings: { shopName:'מספרת שיא', phone:'', open:'09:00', close:'20:00' },
+  curDate: new Date(),
+  editAptId: null,
+  editSvcId: null
+};
+
+// ── PERSIST ──
+function load() {
+  const raw = localStorage.getItem('bcrm2');
+  if (raw) {
+    const saved = JSON.parse(raw);
+    S.apts = saved.apts || [];
+    S.svcs = saved.svcs || [];
+    S.barbers = saved.barbers || [];
+    S.settings = { ...S.settings, ...(saved.settings || {}) };
+  } else {
+    S.svcs = [
+      {id:1,name:'תספורת רגילה',price:55,dur:20,desc:'תספורת קלאסית'},
+      {id:2,name:'תספורת + זקן',price:85,dur:40,desc:'תספורת ועיצוב זקן'},
+      {id:3,name:'גילוח זקן',price:45,dur:20,desc:'גילוח מקצועי'},
+      {id:4,name:'עיצוב זקן',price:35,dur:15,desc:'עיצוב וגמר'},
+      {id:5,name:'תספורת ילדים',price:40,dur:20,desc:'עד גיל 12'},
+      {id:6,name:'שיער + צבע',price:150,dur:90,desc:'תספורת עם צביעה'},
+    ];
+    S.barbers = [{id:1,name:'אחמד'},{id:2,name:'יוסי'},{id:3,name:'ניר'}];
+    const td = today();
+    S.apts = [
+      {id:1,client:'ישראל ישראלי',phone:'050-1234567',date:td,time:'09:00',svcId:1,bId:1,price:55,status:'done',notes:''},
+      {id:2,client:'דוד כהן',phone:'052-9876543',date:td,time:'10:30',svcId:2,bId:2,price:85,status:'confirmed',notes:'מגיע 5 דקות מאוחר'},
+      {id:3,client:'משה לוי',phone:'054-5556666',date:td,time:'12:00',svcId:3,bId:1,price:45,status:'confirmed',notes:''},
+      {id:4,client:'רוני ברוך',phone:'',date:td,time:'14:00',svcId:5,bId:3,price:40,status:'pending',notes:''},
+    ];
+    save();
+  }
+}
+
+function save() {
+  localStorage.setItem('bcrm2', JSON.stringify({ apts:S.apts, svcs:S.svcs, barbers:S.barbers, settings:S.settings }));
+}
+
+// ── UTILS ──
+function today() { return new Date().toISOString().split('T')[0]; }
+function curDateStr() { return S.curDate.toISOString().split('T')[0]; }
+function uid() { return Date.now() + Math.random(); }
+function heDate(ds) { return new Date(ds+'T00:00:00').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+function barberIdx(bId) { return S.barbers.findIndex(b => b.id == bId); }
+function barberColor(bId) { return BC[barberIdx(bId) % BC.length] || BC[0]; }
+
+// ── NAVIGATION ──
+const PAGE_TITLES = { dashboard:'לוח בקרה', appointments:'ניהול תורים', prices:'מחירון', customers:'לקוחות', settings:'הגדרות' };
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if(n.textContent.trim() === PAGE_TITLES[page] || n.querySelector('span')?.textContent === PAGE_TITLES[page]) n.classList.add('active');
+  });
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[page];
+  const renders = { dashboard:renderDash, appointments:renderApts, prices:renderPrices, customers:renderCusts, settings:renderSettings };
+  renders[page]?.();
+}
+
+// ── HEADER DATE ──
+function setHeaderDate() {
+  document.getElementById('pageDate').textContent = new Date().toLocaleDateString('he-IL',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+// ── SIDEBAR ──
+function renderSbBarbers() {
+  document.getElementById('sbBarbers').innerHTML = S.barbers.map((b,i) =>
+    `<div class="barber-row"><div class="dot" style="background:${BC[i%BC.length]}"></div><span>${b.name}</span></div>`
+  ).join('');
+  document.getElementById('shopNameSb').textContent = S.settings.shopName;
+}
+
+// ── DASHBOARD ──
+function renderDash() {
+  const td = today();
+  const todayApts = S.apts.filter(a => a.date === td);
+  const active = todayApts.filter(a => a.status !== 'cancelled');
+  const done = todayApts.filter(a => a.status === 'done');
+  const income = done.reduce((s,a) => s+(a.price||0), 0);
+
+  document.getElementById('st-today').textContent = active.length;
+  document.getElementById('st-income').textContent = '₪'+income;
+
+  const month = new Date().toISOString().slice(0,7);
+  const monthCusts = new Set(S.apts.filter(a => a.date.startsWith(month)).map(a => a.client.toLowerCase())).size;
+  document.getElementById('st-month').textContent = monthCusts;
+
+  const now = new Date();
+  const upcoming = active.filter(a => {
+    if(a.status==='done') return false;
+    const [h,m] = a.time.split(':');
+    const t = new Date(); t.setHours(+h,+m,0,0);
+    return t > now;
+  }).sort((a,b) => a.time.localeCompare(b.time));
+
+  if(upcoming.length) {
+    document.getElementById('st-next').textContent = upcoming[0].time;
+    document.getElementById('st-next-name').textContent = upcoming[0].client;
+  } else {
+    document.getElementById('st-next').textContent = '—';
+    document.getElementById('st-next-name').textContent = 'אין תורים נוספים';
+  }
+
+  // today list
+  const sorted = [...active].sort((a,b) => a.time.localeCompare(b.time));
+  document.getElementById('dashApts').innerHTML = sorted.length
+    ? sorted.map(aptHTML).join('')
+    : `<div class="empty"><i class="fas fa-calendar-times"></i><p>אין תורים להיום</p><button class="btn btn-primary btn-sm" onclick="openNewApt()"><i class="fas fa-plus"></i> הוסף תור</button></div>`;
+
+  renderWeekChart();
+  renderPopular();
+}
+
+function renderWeekChart() {
+  const rows = [];
+  let max = 1;
+  const days = [];
+  for(let i=6;i>=0;i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().split('T')[0];
+    const cnt = S.apts.filter(a => a.date===ds && a.status!=='cancelled').length;
+    const lbl = d.toLocaleDateString('he-IL',{weekday:'short'});
+    days.push({lbl,cnt,ds});
+    if(cnt>max) max=cnt;
+  }
+  document.getElementById('weekChart').innerHTML = days.map(d =>
+    `<div class="bar-row">
+      <div class="bar-label">${d.lbl}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(d.cnt/max)*100}%"></div></div>
+      <div class="bar-val">${d.cnt} תורים</div>
+    </div>`
+  ).join('');
+}
+
+function renderPopular() {
+  const cnt = {};
+  S.apts.filter(a=>a.status!=='cancelled').forEach(a => {
+    const s = S.svcs.find(x=>x.id===a.svcId);
+    if(s) cnt[s.name]=(cnt[s.name]||0)+1;
+  });
+  const sorted = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const max = sorted[0]?.[1]||1;
+  document.getElementById('popularChart').innerHTML = sorted.length
+    ? sorted.map(([name,c]) =>
+        `<div class="bar-row">
+          <div class="bar-label" style="min-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${name}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(c/max)*100}%"></div></div>
+          <div class="bar-val">${c}x</div>
+        </div>`
+      ).join('')
+    : '<p style="color:var(--txt3);font-size:.85rem">אין נתונים עדיין</p>';
+}
+
+// ── APT ITEM HTML ──
+const STATUS_LABELS = {confirmed:'מאושר',pending:'ממתין',done:'הושלם',cancelled:'בוטל'};
+const STATUS_CLASS  = {confirmed:'b-confirmed',pending:'b-pending',done:'b-done',cancelled:'b-cancelled'};
+
+function aptHTML(a) {
+  const svc = S.svcs.find(s=>s.id===a.svcId);
+  const barber = S.barbers.find(b=>b.id===a.bId);
+  const bi = barberIdx(a.bId);
+  const bc = BC[bi%BC.length]||BC[0];
+  const canDone = a.status!=='done'&&a.status!=='cancelled';
+  return `
+  <div class="apt-item" onclick="openEditApt(${a.id})">
+    <div class="apt-time"><span>${a.time}</span></div>
+    <div class="apt-info">
+      <div class="apt-name">${a.client}</div>
+      <div class="apt-svc">${svc?svc.name:'—'}${a.phone?' · '+a.phone:''}</div>
+      ${barber?`<div class="apt-barber"><div class="dot-sm" style="background:${bc}"></div>${barber.name}</div>`:''}
+    </div>
+    <div class="apt-right">
+      <div class="apt-price">₪${a.price||0}</div>
+      <span class="badge ${STATUS_CLASS[a.status]}">${STATUS_LABELS[a.status]}</span>
+    </div>
+    <div class="apt-actions" onclick="event.stopPropagation()">
+      ${canDone?`<button class="btn btn-success btn-xs" onclick="markDone(${a.id})" title="הושלם"><i class="fas fa-check"></i></button>`:''}
+      <button class="btn btn-danger btn-xs" onclick="delApt(${a.id})" title="מחק"><i class="fas fa-trash"></i></button>
+    </div>
+  </div>`;
+}
+
+// ── APPOINTMENTS PAGE ──
+function renderApts() {
+  const ds = curDateStr();
+  const isToday = ds===today();
+  document.getElementById('dateLbl').textContent = isToday
+    ? 'היום · '+new Date(ds+'T00:00:00').toLocaleDateString('he-IL',{day:'numeric',month:'long'})
+    : new Date(ds+'T00:00:00').toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+
+  // populate barber filter
+  const bf = document.getElementById('aptBarberFilter');
+  const bfv = bf.value;
+  bf.innerHTML = '<option value="">כל הספרים</option>'+S.barbers.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+  bf.value = bfv;
+
+  const search = document.getElementById('aptSearch')?.value.toLowerCase()||'';
+  const filterB = document.getElementById('aptBarberFilter')?.value||'';
+  const filterS = document.getElementById('aptStatusFilter')?.value||'';
+
+  let list = S.apts.filter(a=>a.date===ds);
+  if(search) list=list.filter(a=>a.client.toLowerCase().includes(search)||(a.phone||'').includes(search));
+  if(filterB) list=list.filter(a=>String(a.bId)===filterB);
+  if(filterS) list=list.filter(a=>a.status===filterS);
+  list.sort((a,b)=>a.time.localeCompare(b.time));
+
+  const el = document.getElementById('aptsList');
+  el.innerHTML = list.length
+    ? `<div style="font-size:.82rem;color:var(--txt3);margin-bottom:10px">${list.length} תורים</div>`+list.map(aptHTML).join('')
+    : `<div class="empty"><i class="fas fa-calendar-plus"></i><p>אין תורים ביום זה</p><button class="btn btn-primary btn-sm" onclick="openNewApt()"><i class="fas fa-plus"></i> הוסף תור</button></div>`;
+}
+
+function shiftDay(n) { S.curDate.setDate(S.curDate.getDate()+n); renderApts(); }
+function jumpToday() { S.curDate = new Date(); renderApts(); }
+
+// ── APT CRUD ──
+function openNewApt() {
+  S.editAptId = null;
+  document.getElementById('aptModalTitle').textContent = 'תור חדש';
+  fillAptSelects();
+  document.getElementById('mClient').value='';
+  document.getElementById('mPhone').value='';
+  document.getElementById('mDate').value=curDateStr();
+  document.getElementById('mTime').value='';
+  document.getElementById('mSvc').value='';
+  document.getElementById('mBarber').value='';
+  document.getElementById('mPrice').value='';
+  document.getElementById('mStatus').value='confirmed';
+  document.getElementById('mNotes').value='';
+  openOverlay('aptModal');
+}
+
+function openEditApt(id) {
+  const a = S.apts.find(x=>x.id===id); if(!a) return;
+  S.editAptId = id;
+  document.getElementById('aptModalTitle').textContent = 'עריכת תור';
+  fillAptSelects();
+  document.getElementById('mClient').value=a.client;
+  document.getElementById('mPhone').value=a.phone||'';
+  document.getElementById('mDate').value=a.date;
+  document.getElementById('mTime').value=a.time;
+  document.getElementById('mSvc').value=a.svcId||'';
+  document.getElementById('mBarber').value=a.bId||'';
+  document.getElementById('mPrice').value=a.price||'';
+  document.getElementById('mStatus').value=a.status;
+  document.getElementById('mNotes').value=a.notes||'';
+  openOverlay('aptModal');
+}
+
+function fillAptSelects() {
+  document.getElementById('mSvc').innerHTML = '<option value="">בחר שירות</option>'+
+    S.svcs.map(s=>`<option value="${s.id}" data-p="${s.price}">${s.name} — ₪${s.price}</option>`).join('');
+  document.getElementById('mBarber').innerHTML = '<option value="">בחר ספר</option>'+
+    S.barbers.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+}
+
+function autoPrice() {
+  const sel=document.getElementById('mSvc');
+  const opt=sel.options[sel.selectedIndex];
+  if(opt&&opt.dataset.p) document.getElementById('mPrice').value=opt.dataset.p;
+}
+
+function saveApt() {
+  const client=document.getElementById('mClient').value.trim();
+  const date=document.getElementById('mDate').value;
+  const time=document.getElementById('mTime').value;
+  const svcId=+document.getElementById('mSvc').value;
+  const bId=+document.getElementById('mBarber').value;
+  if(!client||!date||!time||!svcId||!bId) { toast('מלא את כל שדות החובה','e'); return; }
+  const apt={
+    id: S.editAptId||uid(),
+    client, date, time, svcId, bId,
+    phone: document.getElementById('mPhone').value.trim(),
+    price: +document.getElementById('mPrice').value||0,
+    status: document.getElementById('mStatus').value,
+    notes: document.getElementById('mNotes').value.trim()
+  };
+  if(S.editAptId) { S.apts[S.apts.findIndex(a=>a.id===S.editAptId)]=apt; toast('התור עודכן','s'); }
+  else { S.apts.push(apt); toast('התור נוסף','s'); }
+  save(); closeOverlay('aptModal');
+  renderDash(); renderApts();
+}
+
+function markDone(id) {
+  const a=S.apts.find(x=>x.id===id); if(!a) return;
+  a.status='done'; save(); renderDash(); renderApts(); toast('סומן כהושלם','s');
+}
+
+function delApt(id) {
+  if(!confirm('למחוק את התור?')) return;
+  S.apts=S.apts.filter(a=>a.id!==id); save(); renderDash(); renderApts(); toast('התור נמחק','i');
+}
+
+// ── PRICES ──
+function renderPrices() {
+  const g = document.getElementById('priceGrid');
+  g.innerHTML = S.svcs.length ? S.svcs.map(s=>`
+    <div class="price-card">
+      <div class="pc-head"><div class="pc-name">${s.name}</div><div class="pc-price">${s.price}</div></div>
+      <div class="pc-desc">${s.desc||''}</div>
+      <div class="pc-dur"><i class="fas fa-clock"></i> ${s.dur||30} דקות</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary btn-sm" onclick="openSvcModal(${s.id})"><i class="fas fa-edit"></i> עריכה</button>
+        <button class="btn btn-danger btn-sm" onclick="delSvc(${s.id})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`).join('')
+  : `<div class="empty" style="grid-column:1/-1"><i class="fas fa-tags"></i><p>אין שירותים עדיין</p></div>`;
+}
+
+function openSvcModal(id) {
+  S.editSvcId=id||null;
+  const s=id?S.svcs.find(x=>x.id===id):null;
+  document.getElementById('svcModalTitle').textContent=s?'עריכת שירות':'שירות חדש';
+  document.getElementById('svName').value=s?s.name:'';
+  document.getElementById('svPrice').value=s?s.price:'';
+  document.getElementById('svDur').value=s?s.dur:'';
+  document.getElementById('svDesc').value=s?s.desc:'';
+  openOverlay('svcModal');
+}
+
+function saveSvc() {
+  const name=document.getElementById('svName').value.trim();
+  const price=+document.getElementById('svPrice').value;
+  if(!name||isNaN(price)||price<0) { toast('שם ומחיר הם שדות חובה','e'); return; }
+  const svc={id:S.editSvcId||uid(),name,price,dur:+document.getElementById('svDur').value||30,desc:document.getElementById('svDesc').value.trim()};
+  if(S.editSvcId) { S.svcs[S.svcs.findIndex(s=>s.id===S.editSvcId)]=svc; toast('השירות עודכן','s'); }
+  else { S.svcs.push(svc); toast('השירות נוסף','s'); }
+  save(); closeOverlay('svcModal'); renderPrices();
+}
+
+function delSvc(id) {
+  if(!confirm('למחוק שירות זה?')) return;
+  S.svcs=S.svcs.filter(s=>s.id!==id); save(); renderPrices(); toast('השירות נמחק','i');
+}
+
+// ── CUSTOMERS ──
+function renderCusts() {
+  const search=document.getElementById('custSearch')?.value.toLowerCase()||'';
+  const map={};
+  S.apts.forEach(a=>{
+    const k=a.client.toLowerCase();
+    if(!map[k]) map[k]={name:a.client,phone:a.phone,visits:0,spent:0,last:''};
+    if(a.status==='done'){map[k].visits++;map[k].spent+=a.price||0;}
+    if(a.date>map[k].last) map[k].last=a.date;
+  });
+  let list=Object.values(map);
+  if(search) list=list.filter(c=>c.name.toLowerCase().includes(search)||(c.phone||'').includes(search));
+  list.sort((a,b)=>b.last.localeCompare(a.last));
+  document.getElementById('custGrid').innerHTML = list.length
+    ? list.map(c=>`
+      <div class="cust-card">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="cust-avatar">${c.name[0]}</div>
+          <div><div style="font-weight:700">${c.name}</div><div style="font-size:.79rem;color:var(--txt3)">${c.phone||'אין טלפון'}</div></div>
+        </div>
+        <div class="cust-nums">
+          <div class="cust-num-box"><div class="cust-num" style="color:var(--gold)">${c.visits}</div><div class="cust-num-lbl">ביקורים</div></div>
+          <div class="cust-num-box"><div class="cust-num" style="color:var(--green)">₪${c.spent}</div><div class="cust-num-lbl">סה"כ</div></div>
+        </div>
+        ${c.last?`<div style="font-size:.77rem;color:var(--txt3);margin-top:10px;text-align:center">ביקור אחרון: ${new Date(c.last+'T00:00:00').toLocaleDateString('he-IL')}</div>`:''}
+      </div>`).join('')
+    : `<div class="empty" style="grid-column:1/-1"><i class="fas fa-user-slash"></i><p>אין לקוחות עדיין</p></div>`;
+}
+
+// ── SETTINGS ──
+function renderSettings() {
+  document.getElementById('sShopName').value=S.settings.shopName;
+  document.getElementById('sPhone').value=S.settings.phone;
+  document.getElementById('sOpen').value=S.settings.open||'09:00';
+  document.getElementById('sClose').value=S.settings.close||'20:00';
+  renderBarberEntries();
+}
+
+function renderBarberEntries() {
+  document.getElementById('barberEntries').innerHTML = S.barbers.map((b,i)=>`
+    <div class="barber-entry">
+      <div class="dot" style="background:${BC[i%BC.length]};width:12px;height:12px;flex-shrink:0"></div>
+      <input type="text" id="be-${b.id}" value="${b.name}" style="flex:1">
+      <button class="btn btn-danger btn-xs" onclick="removeBarber(${b.id})"><i class="fas fa-times"></i></button>
+    </div>`).join('');
+}
+
+function addBarberEntry() {
+  if(S.barbers.length>=6){toast('מקסימום 6 ספרים','e');return;}
+  S.barbers.push({id:uid(),name:'ספר חדש'});
+  renderBarberEntries();
+}
+
+function removeBarber(id) {
+  if(S.barbers.length<=1){toast('חייב להיות לפחות ספר אחד','e');return;}
+  S.barbers=S.barbers.filter(b=>b.id!==id); save(); renderBarberEntries(); renderSbBarbers();
+}
+
+function saveBarbers() {
+  S.barbers.forEach(b=>{const el=document.getElementById('be-'+b.id);if(el)b.name=el.value.trim()||b.name;});
+  save(); renderSbBarbers(); toast('הספרים נשמרו','s');
+}
+
+function saveShopSettings() {
+  S.settings.shopName=document.getElementById('sShopName').value.trim()||S.settings.shopName;
+  S.settings.phone=document.getElementById('sPhone').value.trim();
+  save(); renderSbBarbers(); toast('ההגדרות נשמרו','s');
+}
+
+function saveHours() {
+  S.settings.open=document.getElementById('sOpen').value;
+  S.settings.close=document.getElementById('sClose').value;
+  save(); toast('שעות העבודה נשמרו','s');
+}
+
+function nukeData() {
+  if(!confirm('האם אתה בטוח? פעולה זו בלתי הפיכה ותמחק את כל הנתונים!')) return;
+  localStorage.removeItem('bcrm2'); location.reload();
+}
+
+// ── OVERLAYS ──
+function openOverlay(id){document.getElementById(id).classList.add('open');}
+function closeOverlay(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));});
+
+// ── TOAST ──
+let toastTimer;
+function toast(msg,type='s'){
+  const el=document.getElementById('toast');
+  const icons={s:'fas fa-check-circle',e:'fas fa-times-circle',i:'fas fa-info-circle'};
+  document.getElementById('toastIcon').className=icons[type]||icons.s;
+  document.getElementById('toastMsg').textContent=msg;
+  el.className='toast '+type+' show';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── INIT ──
+load();
+setHeaderDate();
+renderDash();
+renderSbBarbers();
+setInterval(setHeaderDate,60000);
+
+// fix nav active on load
+document.querySelectorAll('.nav-item')[0].classList.add('active');
+</script>
+</body>
+</html>
